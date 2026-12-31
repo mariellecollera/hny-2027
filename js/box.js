@@ -9,6 +9,7 @@ const PANEL_W = 996;
 const PANEL_H = 268;
 const FLAP_W = 232;     // width of the triangular ends
 
+const SHADOW_BLUR = 6;      // how soft the shadow's edge is, in screen pixels
 const PERSPECTIVE = 2800;   // same as #zoom in css/style.css
 const LIGHT = [-0.29, -0.52, 0.8];
 
@@ -21,6 +22,16 @@ const zoomEl = document.getElementById('zoom');
 const boxEl = document.getElementById('box');
 const shadow = document.getElementById('shadow').getContext('2d');
 const leaves = [];
+const written = new WeakMap();
+
+// Touching a style makes the browser do work, even when the value is the same.
+function setStyle(element, property, value) {
+  let values = written.get(element);
+  if (!values) written.set(element, values = {});
+  if (values[property] === value) return;
+  values[property] = value;
+  element.style[property] = value;
+}
 
 // One flat piece of the package, hinged to its parent.
 // `hinge` is the fold line as fractions of the piece's width and height.
@@ -98,14 +109,14 @@ export function drawBox(now) {
   // Turn around the middle of the box, which sits behind the front panel.
   const depth = (ease(fold) * FLAP_W) / 3;
 
-  zoomEl.style.transform = `translate(${panX}px, ${panY - lift()}px) scale(${fitScale() * zoom})`;
-  boxEl.style.transform = `${rotation} translateZ(${depth}px)`;
+  setStyle(zoomEl, 'transform', `translate(${panX}px, ${panY - lift()}px) scale(${fitScale() * zoom})`);
+  setStyle(boxEl, 'transform', `${rotation} translateZ(${depth}px)`);
 
   for (const leaf of leaves) {
     const { parent, axis, x, y, hingeX, hingeY } = leaf;
     const angle = leaf.angle * stageOf(fold, ...leaf.when);
     const bend = new DOMMatrix().rotateAxisAngle(axis === 'X' ? 1 : 0, axis === 'Y' ? 1 : 0, 0, angle);
-    leaf.el.style.transform = `rotate${axis}(${angle}deg)`;
+    setStyle(leaf.el, 'transform', `rotate${axis}(${angle}deg)`);
 
     // Where the piece ends up, for its shading and its shadow.
     leaf.facing = (parent ? parent.facing : rotation).multiply(bend);
@@ -116,8 +127,9 @@ export function drawBox(now) {
 
     const { m31, m32, m33 } = leaf.facing;
     const lit = m31 * LIGHT[0] + m32 * LIGHT[1] + m33 * LIGHT[2];
-    leaf.frontShade.style.opacity = clamp((0.8 - lit) * 0.36, 0, 0.66);
-    leaf.backShade.style.opacity = clamp((0.8 + lit) * 0.42, 0.1, 0.66);
+    // Two decimals are plenty for shading, and repaint far less often.
+    setStyle(leaf.frontShade, 'opacity', clamp((0.8 - lit) * 0.36, 0, 0.66).toFixed(2));
+    setStyle(leaf.backShade, 'opacity', clamp((0.8 + lit) * 0.42, 0.1, 0.66).toFixed(2));
   }
 }
 
@@ -132,13 +144,22 @@ export function drawShadow() {
 
   shadow.clearRect(0, 0, width, height);
   shadow.fillStyle = '#2b0a06';
+
+  // Each shape is drawn off to the left, and only its blurred shadow lands on
+  // screen. This blurs the small canvas, which is far cheaper than a CSS blur,
+  // and unlike ctx.filter it also works in Safari.
+  const detail = shadow.getTransform().a;   // canvas pixels per screen pixel
+  const aside = width * 3;
+  shadow.shadowColor = '#2b0a06';
+  shadow.shadowBlur = SHADOW_BLUR * detail * 2;
+  shadow.shadowOffsetX = aside * detail;
   for (const { position: m, points } of leaves) {
     shadow.beginPath();
     for (const [x, y] of points) {
       const z = m.m13 * x + m.m23 * y + m.m43;
       const s = (scale * PERSPECTIVE) / (PERSPECTIVE - z);
       shadow.lineTo(
-        centerX + (m.m11 * x + m.m21 * y + m.m41) * s,
+        centerX + (m.m11 * x + m.m21 * y + m.m41) * s - aside,
         centerY + (m.m12 * x + m.m22 * y + m.m42) * s,
       );
     }
