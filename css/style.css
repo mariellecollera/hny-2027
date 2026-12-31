@@ -162,6 +162,7 @@ button:hover,
 
 #bar {
   position: fixed;
+  z-index: 2;   /* Safari can otherwise paint the 3D box over the hint */
   left: 0;
   right: 0;
   bottom: max(20px, env(safe-area-inset-bottom, 0px));
@@ -178,6 +179,8 @@ button:hover,
 
 #hint {
   margin: 0 0 10px;
+  /* Dark shadow so the text stays readable over the pale parts of the package */
+  text-shadow: 0 1px 2px #2b0a06cc, 0 0 6px #2b0a0699, 0 0 10px #2b0a0666;
   font-size: 14px;
   font-weight: 300;
 }
