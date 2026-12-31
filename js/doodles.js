@@ -5,8 +5,8 @@ const NAMES = [
   'wine-bottle', 'wine-glass-empty', 'wine-glass-filled', 'fireworks', 'shooting-star',
   'asterisk-1', 'asterisk-2', 'sparkle-1', 'sparkle-2', 'sparkle-3', 'sparkle-4',
 ];
-const MIN_RADIUS = 10;  // doodles are 20 to 40px on their longest side
-const MAX_RADIUS = 20;
+const MIN_RADIUS = 7;   // doodles are 14 to 28px on their longest side
+const MAX_RADIUS = 14;
 
 const sky = document.getElementById('sky').getContext('2d');
 // Turning an SVG into pixels is slow, so each one is done once and reused.
