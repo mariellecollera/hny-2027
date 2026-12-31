@@ -50,11 +50,15 @@
   </section>
 </nav>
 
-<dialog id="card" aria-labelledby="cardtitle">
-  <h2 id="cardtitle">Say hi to Marielle</h2>
+<dialog id="card" aria-label="QR code">
+  <button id="close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </svg>
+  </button>
   <div id="code"></div>
   <p id="note"></p>
-  <div class="row"><a class="go" id="link" target="_blank" rel="noopener" hidden>Open link</a><button id="close">Close</button></div>
+  <div class="row"><a class="go" id="link" target="_blank" rel="noopener" hidden>Open link</a></div>
 </dialog>
 
 </body>
