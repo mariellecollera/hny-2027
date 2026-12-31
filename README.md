@@ -34,6 +34,7 @@ Set `QR_LINK` in `js/config.js` to a full address. The card then draws the QR co
 ```
 index.html          page markup
 css/style.css       all styles
+js/loader.js        the loading screen and its sparkler progress bar
 js/main.js          starts the page and runs the animation loop
 js/box.js           builds, folds, shades and draws the package
 js/controls.js      taps, drags, zooming, keys and buttons
@@ -42,7 +43,7 @@ js/qr-card.js       the QR code card
 js/state.js         what changes while the page runs, and the sizes and poses
 js/math.js          number and rotation helpers
 js/config.js        the QR link
-assets/images/      packaging.webp (2972 × 1608), paper.png, doodles/ (one SVG per drawing)
+assets/images/      packaging.webp (2972 × 1608), paper.png, sparkler.png, sparkler-handle.png, doodles/ (one SVG per drawing)
 ```
 
 The fold lines are set at the top of `js/box.js`, in half-pixels of the artwork. If the packaging layout changes, update them there.
