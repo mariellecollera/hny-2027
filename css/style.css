@@ -170,6 +170,12 @@ button:hover,
   pointer-events: none;
 }
 
+/* Raises the prompt, hint and buttons off the bottom edge, more on taller screens */
+#start,
+#tools {
+  margin-bottom: 7vh;
+}
+
 #hint {
   margin: 0 0 10px;
   font-size: 14px;
@@ -258,6 +264,78 @@ dialog .row {
   margin-bottom: 18px;
 }
 
+/* ---------- Loading screen ---------- */
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: inherit;
+  transition: opacity 0.6s, visibility 0.6s;
+}
+#loader.done {
+  opacity: 0;
+  visibility: hidden;
+}
+
+#loader .track {
+  --progress: 0;
+  position: relative;
+  width: min(280px, 70vw);
+  height: 10px;
+  margin: 30px 0 24px;
+}
+
+/* The bar has the ragged line of the sparkler's handle: faint ahead, solid behind. */
+#loader .track::before,
+#loader .fill {
+  height: 100%;
+  background: url("../assets/images/sparkler-handle.png") left center / 280px 10px no-repeat;
+}
+
+#loader .track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+}
+
+#loader .fill {
+  position: relative;
+  width: calc(var(--progress) * 100%);
+}
+
+/* The sparkler burns at the end of the bar. The offsets put its center there. */
+#loader .spark {
+  position: absolute;
+  left: calc(var(--progress) * 100%);
+  top: 50%;
+  width: 54px;
+  translate: -51% -47%;
+  transform-origin: 51% 47%;
+  animation: flicker 0.6s steps(1) infinite;
+}
+
+#loader p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 300;
+}
+
+@keyframes flicker {
+  0% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 8px #ffd48a); }
+  14% { opacity: 0.6; transform: scale(0.86) rotate(9deg); filter: none; }
+  28% { opacity: 1; transform: scale(1.08) rotate(-6deg); filter: drop-shadow(0 0 5px #ffd48a); }
+  46% { opacity: 0.8; transform: scale(0.93) rotate(14deg); filter: drop-shadow(0 0 2px #ffd48a); }
+  62% { opacity: 1; transform: scale(1.12) rotate(3deg); filter: drop-shadow(0 0 11px #ffe2a8); }
+  80% { opacity: 0.7; transform: scale(0.9) rotate(-11deg); filter: none; }
+}
+
 /* ---------- Phones and reduced motion ---------- */
 
 @media (max-width: 480px) {
@@ -275,7 +353,8 @@ dialog .row {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #start {
+  #start,
+  #loader .spark {
     animation: none;
   }
 }
