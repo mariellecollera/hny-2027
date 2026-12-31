@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy New Year 2027</title>
+<meta name="claude:search" content="An interactive New Year greeting shaped like a toy package. A flat red and cream paper box fills the screen; tap to fold it into a 3D triangular box, then drag to turn it over wrapping paper printed with party doodles, zoom in to read the message, and open its QR code. Also called a 3D greeting card, packaging net or foldable box.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<h1 class="sr">Happy New Year. Thank you for being part of my 2026.</h1>
+<canvas id="shadow" aria-hidden="true"></canvas>
+<main id="stage"><div id="zoom"><div id="box"></div></div></main>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<div class="sr">
+<p>Message: Greatings! If you received this, it means you are one of the people who made my year waaaay better. I am grateful for your presence in my life, whether we see each other often or not. If we are often in each other’s presence, I hope we’ll get to further deepen our friendship as we go through 2027. And if we barely catch a glimpse of each other, then hopefully I’ll get to see you more often this year!</p>
+<p>About: Last year, I made a Saltburn-themed Christmas greeting. This time, I made one for the New Year. It’s inspired by the One Wish Willow™ from Obsession! All elements in the packaging are drawn by me :) So if you’re wondering why the drawings are chopped, there’s your answer xd. No more mazes this time cuz ayaw ko na kayo pahirapan heh.</p>
+<p>Usage: As you welcome a Happy New Year™, think of your wish(es) for 2027 and turn it into your New Year’s resolution(s). Wait up to 365 days for your resolutions to be realized. You have a whole year ahead of you! Disclaimer: A wish or resolution can be altered. Make as many as your heart allows, but don’t forget to stay true to each one.</p>
+</div>
+
+<button id="reset" type="button" aria-label="Reset view" title="Reset view" hidden>
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+    <path d="M3 3v5h5"/>
+  </svg>
+</button>
+
+<nav id="bar" aria-label="Package controls">
+  <button id="start">Tap anywhere to assemble</button>
+  <section id="tools" hidden>
+    <p id="hint">Drag to turn. Pinch or scroll to zoom.</p>
+    <div>
+      <button data-view="front">Front</button>
+      <button data-view="message">Message</button>
+      <button data-view="qr">QR code</button>
+      <button id="unfold">Unfold</button>
+    </div>
+  </section>
+</nav>
+
+<dialog id="card" aria-labelledby="cardtitle">
+  <h2 id="cardtitle">Say hi to Marielle</h2>
+  <div id="code"></div>
+  <p id="note"></p>
+  <div class="row"><a class="go" id="link" target="_blank" rel="noopener" hidden>Open link</a><button id="close">Close</button></div>
+</dialog>
+
+</body>
+</html>
