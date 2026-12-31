@@ -1,7 +1,7 @@
 // The card that opens from the stamp, with the QR code and its link.
 import { QR_LINK } from './config.js';
 
-const QR_LIBRARY = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+const QR_IMAGE = new URL('../assets/images/qr-code.png', import.meta.url).href;
 
 const card = document.getElementById('card');
 const code = document.getElementById('code');
@@ -21,21 +21,17 @@ export function openCard() {
   note.textContent = 'Scan this with another phone, or open the link here.';
   link.href = QR_LINK;
   link.hidden = false;
-  if (!code.firstChild) drawCode();
+  if (!code.firstChild) showCode();
 }
 
-// The library loads only when someone opens the card.
-function drawCode() {
-  const script = document.createElement('script');
-  script.src = QR_LIBRARY;
-  script.onload = () => {
-    const qr = window.qrcode(0, 'M');
-    qr.addData(QR_LINK);
-    qr.make();
-    code.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
-  };
-  script.onerror = () => {
+// The image loads only when someone opens the card.
+function showCode() {
+  const image = new Image();
+  image.alt = 'QR code for the link below';
+  image.onerror = () => {
     note.textContent = 'The QR code couldn’t load, but the link still works.';
+    image.remove();
   };
-  document.head.append(script);
+  image.src = QR_IMAGE;
+  code.append(image);
 }
