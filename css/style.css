@@ -61,7 +61,6 @@ body {
 }
 #shadow {
   opacity: 0.42;
-  filter: blur(6px);
 }
 
 #stage {
