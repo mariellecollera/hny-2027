@@ -9,16 +9,30 @@ const MIN_RADIUS = 10;  // doodles are 20 to 40px on their longest side
 const MAX_RADIUS = 20;
 
 const sky = document.getElementById('sky').getContext('2d');
-const drawings = NAMES.map(name => {
+// Turning an SVG into pixels is slow, so each one is done once and reused.
+const SPRITE = MAX_RADIUS * 2 * Math.min(2, devicePixelRatio || 1);
+const MAX_DOODLES = 70;
+const drawings = [];
+
+for (const name of NAMES) {
   const image = new Image();
   image.src = new URL(`../assets/images/doodles/${name}.svg`, import.meta.url).href;
-  return image;
-});
+  image.decode().then(() => {
+    const scale = SPRITE / Math.max(image.naturalWidth, image.naturalHeight);
+    const sprite = document.createElement('canvas');
+    sprite.width = Math.ceil(image.naturalWidth * scale);
+    sprite.height = Math.ceil(image.naturalHeight * scale);
+    sprite.getContext('2d').drawImage(image, 0, 0, sprite.width, sprite.height);
+    drawings.push(sprite);
+  }).catch(() => {});
+}
 
 let doodles = [];
+let drawn = false;   // whether the sky still has something on it
 
 export function burst(x, y, count = 22) {
-  if (reducedMotion) return;
+  if (reducedMotion || !drawings.length) return;
+  count = Math.min(count, MAX_DOODLES - doodles.length);
   for (let i = 0; i < count; i++) {
     const direction = -Math.PI / 2 + (Math.random() - 0.5) * 2.6;
     const speed = 4 + Math.random() * 9;
@@ -37,8 +51,8 @@ export function burst(x, y, count = 22) {
 }
 
 export function drawDoodles(elapsed) {
+  if (!doodles.length && !drawn) return;
   const frames = elapsed / 16.7;
-  sky.imageSmoothingQuality = 'high';
   sky.clearRect(0, 0, state.width, state.height);
 
   for (const d of doodles) {
@@ -52,10 +66,9 @@ export function drawDoodles(elapsed) {
   doodles = doodles.filter(d => d.life > 0 && d.y < state.height + 60);
 
   for (const { x, y, angle, life, radius, drawing } of doodles) {
-    if (!drawing.naturalWidth) continue;   // not loaded yet
-    const scale = (radius * 2) / Math.max(drawing.naturalWidth, drawing.naturalHeight);
-    const width = drawing.naturalWidth * scale;
-    const height = drawing.naturalHeight * scale;
+    const scale = (radius * 2) / Math.max(drawing.width, drawing.height);
+    const width = drawing.width * scale;
+    const height = drawing.height * scale;
     sky.save();
     sky.translate(x, y);
     sky.rotate(angle);
@@ -63,4 +76,5 @@ export function drawDoodles(elapsed) {
     sky.drawImage(drawing, -width / 2, -height / 2, width, height);
     sky.restore();
   }
+  drawn = doodles.length > 0;
 }
