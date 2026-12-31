@@ -14,6 +14,7 @@ export const isCardOpen = () => card.open;
 
 export function openCard() {
   card.showModal();
+  card.focus();   // or the browser outlines the close button on opening
   if (!QR_LINK) {
     note.textContent = 'The QR code isn’t ready yet. Check back soon!';
     return;
