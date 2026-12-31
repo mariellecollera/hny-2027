@@ -235,20 +235,29 @@ button:hover,
 dialog {
   width: min(340px, calc(100vw - 32px));
   padding: 26px;
-  color: #7d281b;
-  background: var(--cream);
-  border: 0;
-  border-radius: 22px;
+  /* Like a panel of the package: a red rectangle in a cream border */
+  color: var(--cream);
+  background: var(--red);
+  border: 7px solid var(--cream);
+  border-radius: 24px;
   text-align: center;
 }
 dialog::backdrop {
   background: #3a0f09cc;
 }
 
-dialog h2 {
-  margin: 0 0 14px;
-  font: 700 28px/1.1 var(--font);
+#close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
 }
+
 dialog p {
   margin: 0 0 18px;
 }
@@ -260,11 +269,17 @@ dialog .row {
   gap: 8px;
 }
 
-#code svg {
+/* Leaves room for the close button above the code */
+#code {
+  padding-top: 34px;
+}
+
+#code img {
+  border-radius: 10px;
   display: block;
-  width: 100%;
+  width: 85%;
   height: auto;
-  margin-bottom: 18px;
+  margin: 0 auto 18px;
 }
 
 /* ---------- Loading screen ---------- */
