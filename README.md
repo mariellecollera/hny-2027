@@ -2,16 +2,6 @@
 
 An interactive New Year greeting. It opens on a flat paper package, and a tap folds it into a 3D triangular box that visitors can turn, zoom and read. The packaging and doodles are hand-drawn, inspired by the One Wish Willow from *Obsession*.
 
-## Run it
-
-There is nothing to install or build, but the page has to be served. Opening `index.html` directly from disk won't work, because browsers block JavaScript modules there.
-
-```
-python -m http.server 8127
-```
-
-Then go to http://localhost:8127.
-
 ## Controls
 
 | Action | Result |
@@ -43,7 +33,7 @@ js/qr-card.js       the QR code card
 js/state.js         what changes while the page runs, and the sizes and poses
 js/math.js          number and rotation helpers
 js/config.js        the QR link
-assets/images/      packaging.webp (2972 × 1608), paper.png, sparkler.png, sparkler-handle.png, doodles/ (one SVG per drawing)
+assets/images/      packaging.webp (2972 × 1608), paper.png, sparkler.png, sparkler-handle.png, favicon.svg, doodles/ (one SVG per drawing)
 ```
 
 The fold lines are set at the top of `js/box.js`, in half-pixels of the artwork. If the packaging layout changes, update them there.
