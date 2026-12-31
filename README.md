@@ -17,7 +17,7 @@ The buttons jump to the front, the message or the QR code, and unfold the box. O
 
 ## Set the QR link
 
-Set `QR_LINK` in `js/config.js` to a full address. The card then draws the QR code and shows an "Open link" button. While it is empty, the card says the code isn't ready yet.
+Set `QR_LINK` in `js/config.js` to a full address, and replace `assets/images/qr-code.png` with a QR code for the same address. The card then shows the code and an "Open link" button. While `QR_LINK` is empty, the card says the code isn't ready yet.
 
 ## Files
 
@@ -33,7 +33,7 @@ js/qr-card.js       the QR code card
 js/state.js         what changes while the page runs, and the sizes and poses
 js/math.js          number and rotation helpers
 js/config.js        the QR link
-assets/images/      packaging.webp (2972 × 1608), paper.png, sparkler.png, sparkler-handle.png, favicon.svg, doodles/ (one SVG per drawing)
+assets/images/      packaging.webp (2972 × 1608), paper.png, sparkler.png, sparkler-handle.png, favicon.svg, qr-code.png, doodles/ (one SVG per drawing)
 ```
 
 The fold lines are set at the top of `js/box.js`, in half-pixels of the artwork. If the packaging layout changes, update them there.
@@ -44,5 +44,5 @@ All text uses [Fraunces](https://fonts.google.com/specimen/Fraunces), loaded fro
 
 ## Known limitations
 
-- The QR code is drawn by a library loaded from cdnjs, so it needs an internet connection. The link still works without it.
+- The QR code on the card is a fixed picture, so it doesn't follow changes to `QR_LINK`.
 - Small text on the package looks soft when zoomed in, because the artwork is 2972 px wide.
