@@ -1,0 +1,281 @@
+:root {
+  --red: #b04331;
+  --red-deep: #8f2f20;
+  --cream: #f8ebd4;
+  --paper: #7a2519;
+  --font: Fraunces, Georgia, serif;
+}
+
+/* ---------- Page ---------- */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color-scheme: dark;
+  color: var(--cream);
+  background: var(--paper) url("../assets/images/paper.png") center / 960px;
+  font: 16px/1.5 var(--font);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Text for screen readers only */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- Full-screen layers: shadow, box, falling doodles ---------- */
+
+#shadow,
+#stage,
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#shadow,
+#sky {
+  pointer-events: none;
+}
+#shadow {
+  opacity: 0.42;
+  filter: blur(6px);
+}
+
+#stage {
+  touch-action: none;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#stage.built {
+  cursor: grab;
+}
+#stage.held {
+  cursor: grabbing;
+}
+
+/* ---------- The 3D package ---------- */
+
+/* Keep the perspective in step with PERSPECTIVE in js/box.js */
+#zoom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  perspective: 2800px;
+  perspective-origin: 0 0;
+}
+
+#box,
+.leaf {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.leaf > .front,
+.leaf > .back {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--clip);
+}
+
+.leaf > .front {
+  background-image: url("../assets/images/packaging.webp");
+  background-size: 1486px 804px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.leaf > .back {
+  inset: 2px;
+  background: #ead9bb;
+  transform: translateZ(-1px);
+}
+
+.leaf .shade {
+  position: absolute;
+  inset: 0;
+  background: #260706;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Buttons and hints ---------- */
+
+button,
+.go {
+  display: inline-block;
+  min-height: 40px;
+  padding: 8px 13px;
+  color: var(--cream);
+  background: var(--red);
+  border: 2px solid var(--cream);
+  border-radius: 10px;
+  font: 700 15px/1.2 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+button:hover,
+.go:hover {
+  color: var(--red-deep);
+  background: var(--cream);
+}
+
+/* Shows once the package has been moved or zoomed */
+#reset {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+#bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  padding: 0 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+#hint {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 300;
+}
+
+#tools div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Looks like the hint. Taps pass through to the stage, which covers the screen. */
+#start {
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  font: 300 13px/1.5 var(--font);
+  pointer-events: none;
+  animation: breathe 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.15;
+  }
+}
+
+/* Invisible button over the "from: marielle" stamp */
+#sticker {
+  display: none;
+  position: absolute;
+  left: 839px;
+  top: 56px;
+  width: 89px;
+  height: 101px;
+  padding: 0;
+  background: none;
+  border: 0;
+  transform: translateZ(1px);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.built #sticker {
+  display: block;
+}
+
+/* ---------- QR card ---------- */
+
+dialog {
+  width: min(340px, calc(100vw - 32px));
+  padding: 26px;
+  color: #7d281b;
+  background: var(--cream);
+  border: 0;
+  border-radius: 22px;
+  text-align: center;
+}
+dialog::backdrop {
+  background: #3a0f09cc;
+}
+
+dialog h2 {
+  margin: 0 0 14px;
+  font: 700 28px/1.1 var(--font);
+}
+dialog p {
+  margin: 0 0 18px;
+}
+
+dialog .row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+#code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+}
+
+/* ---------- Phones and reduced motion ---------- */
+
+@media (max-width: 480px) {
+  body {
+    background-size: 720px;
+  }
+  #tools div {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  #tools button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #start {
+    animation: none;
+  }
+}
