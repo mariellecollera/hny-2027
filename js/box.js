@@ -9,6 +9,7 @@ const PANEL_W = 996;
 const PANEL_H = 268;
 const FLAP_W = 232;     // width of the triangular ends
 
+const SHADE_STEP = 0.04;    // smaller is smoother but repaints more often
 const SHADOW_BLUR = 6;      // how soft the shadow's edge is, in screen pixels
 const PERSPECTIVE = 2800;   // same as #zoom in css/style.css
 const LIGHT = [-0.29, -0.52, 0.8];
@@ -103,6 +104,10 @@ sticker.id = 'sticker';
 sticker.setAttribute('aria-label', 'Open the QR code');
 bottom.el.append(sticker);
 
+function setShade(element, opacity) {
+  setStyle(element, 'opacity', (Math.round(opacity / SHADE_STEP) * SHADE_STEP).toFixed(2));
+}
+
 export function drawBox(now) {
   const { fold, zoom, panX, panY } = state;
   const rotation = toMatrix(currentRotation(now));
@@ -127,9 +132,10 @@ export function drawBox(now) {
 
     const { m31, m32, m33 } = leaf.facing;
     const lit = m31 * LIGHT[0] + m32 * LIGHT[1] + m33 * LIGHT[2];
-    // Two decimals are plenty for shading, and repaint far less often.
-    setStyle(leaf.frontShade, 'opacity', clamp((0.8 - lit) * 0.36, 0, 0.66).toFixed(2));
-    setStyle(leaf.backShade, 'opacity', clamp((0.8 + lit) * 0.42, 0.1, 0.66).toFixed(2));
+    // Each change repaints the artwork under it, which is slow on phones. So
+    // shade only a side that faces the visitor (or is about to), in small steps.
+    if (m33 > -0.3) setShade(leaf.frontShade, clamp((0.8 - lit) * 0.36, 0, 0.66));
+    if (m33 < 0.3) setShade(leaf.backShade, clamp((0.8 + lit) * 0.42, 0.1, 0.66));
   }
 }
 
