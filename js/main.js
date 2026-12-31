@@ -3,9 +3,15 @@ import { drawBox, drawShadow } from './box.js';
 import { FOLD_TIME, isTouching, rotate } from './controls.js';
 import { burst, drawDoodles } from './doodles.js';
 import { between, clamp, ease, mix } from './math.js';
-import { flatPose, isTall, startSway, state } from './state.js';
+import { currentRotation, flatPose, isTall, startSway, state } from './state.js';
 
-const canvases = [document.getElementById('shadow'), document.getElementById('sky')];
+// The shadow is drawn small and stretched to fill the screen, so it is quick to
+// draw and blur.
+const SHADOW_DETAIL = 0.2;
+const shadowCanvas = document.getElementById('shadow');
+const skyCanvas = document.getElementById('sky');
+
+let lastPose = '';
 let lastFrame = performance.now();
 
 function resize() {
@@ -13,11 +19,12 @@ function resize() {
   state.width = innerWidth;
   state.height = innerHeight;
   const density = Math.min(2, devicePixelRatio || 1);
-  for (const canvas of canvases) {
-    canvas.width = state.width * density;
-    canvas.height = state.height * density;
-    canvas.getContext('2d').scale(density, density);
+  for (const [canvas, detail] of [[shadowCanvas, SHADOW_DETAIL], [skyCanvas, density]]) {
+    canvas.width = state.width * detail;
+    canvas.height = state.height * detail;
+    canvas.getContext('2d').scale(detail, detail);
   }
+  lastPose = '';   // resizing wipes the canvases, so draw again
   if (wasTall !== isTall() && state.foldGoal === 0) state.rotation = flatPose();
 }
 
@@ -55,14 +62,23 @@ function updateSpin(elapsed) {
   state.spin = state.spin.map(v => v * 0.95 ** frames);
 }
 
+// Draws the package and its shadow, but only if something has changed.
+function redraw(now) {
+  const { fold, zoom, panX, panY, width, height } = state;
+  const pose = [fold, zoom, panX, panY, width, height, ...currentRotation(now)].join();
+  if (pose === lastPose) return;
+  lastPose = pose;
+  drawBox(now);
+  drawShadow();
+}
+
 function frame(now) {
   const elapsed = clamp(now - lastFrame, 0, 50);
   lastFrame = now;
   updateFold(elapsed, now);
   if (state.glide) updateGlide(elapsed, now);
   else updateSpin(elapsed);
-  drawBox(now);
-  drawShadow();
+  redraw(now);
   drawDoodles(elapsed);
   requestAnimationFrame(frame);
 }
