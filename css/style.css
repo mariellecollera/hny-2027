@@ -115,14 +115,6 @@ body {
   transform: translateZ(-1px);
 }
 
-.leaf .shade {
-  position: absolute;
-  inset: 0;
-  background: #260706;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* ---------- Buttons and hints ---------- */
 
 button,
