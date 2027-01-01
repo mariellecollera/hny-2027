@@ -26,7 +26,7 @@ index.html          page markup
 css/style.css       all styles
 js/loader.js        the loading screen and its sparkler progress bar
 js/main.js          starts the page and runs the animation loop
-js/box.js           builds, folds, shades and draws the package
+js/box.js           builds, folds and draws the package
 js/controls.js      taps, drags, zooming, keys and buttons
 js/doodles.js       the burst of falling doodles
 js/qr-card.js       the QR code card
