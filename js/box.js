@@ -1,4 +1,4 @@
-// Builds the package from packaging.webp, then folds, shades and draws it.
+// Builds the package from packaging.webp, then folds and draws it.
 import { clamp, ease, mix, stageOf, toMatrix } from './math.js';
 import { currentRotation, fitScale, lift, state } from './state.js';
 
@@ -9,10 +9,8 @@ const PANEL_W = 996;
 const PANEL_H = 268;
 const FLAP_W = 232;     // width of the triangular ends
 
-const SHADE_STEP = 0.04;    // smaller is smoother but repaints more often
 const SHADOW_BLUR = 6;      // how soft the shadow's edge is, in screen pixels
 const PERSPECTIVE = 2800;   // same as #zoom in css/style.css
-const LIGHT = [-0.29, -0.52, 0.8];
 
 // Triangles as fractions of a flap's width and height.
 const LEFT_FLAP = [[1, 0], [1, 1], [0, 0.5]];
@@ -40,7 +38,7 @@ function setStyle(element, property, value) {
 function addLeaf({ parent = null, x, y, w, h = PANEL_H, artX, artY, hinge, axis, angle, when, shape = RECTANGLE }) {
   const el = document.createElement('div');
   el.className = 'leaf';
-  el.innerHTML = '<div class="back"><div class="shade"></div></div><div class="front"><div class="shade"></div></div>';
+  el.innerHTML = '<div class="back"></div><div class="front"></div>';
   Object.assign(el.style, {
     left: `${x}px`,
     top: `${y}px`,
@@ -58,8 +56,6 @@ function addLeaf({ parent = null, x, y, w, h = PANEL_H, artX, artY, hinge, axis,
     hingeX: hinge[0] * w,
     hingeY: hinge[1] * h,
     points: shape.map(([cx, cy]) => [cx * w, cy * h]),
-    frontShade: el.querySelector('.front .shade'),
-    backShade: el.querySelector('.back .shade'),
   };
   leaves.push(leaf);
   return leaf;
@@ -104,10 +100,6 @@ sticker.id = 'sticker';
 sticker.setAttribute('aria-label', 'Open the QR code');
 bottom.el.append(sticker);
 
-function setShade(element, opacity) {
-  setStyle(element, 'opacity', (Math.round(opacity / SHADE_STEP) * SHADE_STEP).toFixed(2));
-}
-
 export function drawBox(now) {
   const { fold, zoom, panX, panY } = state;
   const rotation = toMatrix(currentRotation(now));
@@ -123,19 +115,11 @@ export function drawBox(now) {
     const bend = new DOMMatrix().rotateAxisAngle(axis === 'X' ? 1 : 0, axis === 'Y' ? 1 : 0, 0, angle);
     setStyle(leaf.el, 'transform', `rotate${axis}(${angle}deg)`);
 
-    // Where the piece ends up, for its shading and its shadow.
-    leaf.facing = (parent ? parent.facing : rotation).multiply(bend);
+    // Where the piece ends up, for its shadow.
     leaf.position = (parent ? parent.position : rotation.translate(0, 0, depth))
       .translate(x + hingeX, y + hingeY)
       .multiply(bend)
       .translate(-hingeX, -hingeY);
-
-    const { m31, m32, m33 } = leaf.facing;
-    const lit = m31 * LIGHT[0] + m32 * LIGHT[1] + m33 * LIGHT[2];
-    // Each change repaints the artwork under it, which is slow on phones. So
-    // shade only a side that faces the visitor (or is about to), in small steps.
-    if (m33 > -0.3) setShade(leaf.frontShade, clamp((0.8 - lit) * 0.36, 0, 0.66));
-    if (m33 < 0.3) setShade(leaf.backShade, clamp((0.8 + lit) * 0.42, 0.1, 0.66));
   }
 }
 
